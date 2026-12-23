@@ -1,6 +1,6 @@
 {
   "name": "figma-figures-3d",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Flat 3D pictures for Figma figures, rendered in Blender from a script kept in the project",
   "author": {"name": "OR0T"},
   "license": "MIT"

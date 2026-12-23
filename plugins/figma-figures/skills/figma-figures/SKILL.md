@@ -5,7 +5,7 @@ description: Draw or change the figures of a document (HTML report, slides, LaTe
 
 # Figures drawn in Figma
 
-If `~/.config/figma-figures/RULES.md` exists, read it before anything else. It holds the user's own rules, and where they differ from this skill, they apply.
+The user's own rules, `~/.config/figma-figures/RULES.md`, are shown when this skill is loaded. Where they differ from this skill, they apply. If that file exists and its rules are not in the conversation, read it before anything else.
 
 The Figma frame is the original of a figure. The `<svg>` in an HTML file and the PDF in a paper are exports of it, so change the frame and export again; a change made by hand in an export is lost at the next one. The user can edit the frame in Figma at any time, so read it before changing it.
 

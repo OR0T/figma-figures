@@ -61,6 +61,27 @@ CASES += [
     ("another tool's entry outside its folder", {**MINE, "s/.mytool": '{"figures": {"../fig/iv": "p#g"}}'}, "Write", "s/a.tex", {"content": "\\includegraphics{../fig/iv}"}, False),
     ("a tool not named", {**ON, ".mytool": '{"figures": {"fig/iv2.pdf": "p#g"}}'}, "Write", "a.tex", {"content": "\\includegraphics{fig/iv2}"}, False),
 ]
+GUARD_ON = json.loads(MINE[OWN])
+TEX = {"content": "\\includegraphics{x}"}
+def own(**keys):
+    return {OWN: json.dumps({**GUARD_ON, **keys})}
+CASES += [
+    ("settings that do not read keep the guard on", {OWN: '{"guard": true "plan": ""}'}, "Write", "a.tex", TEX, False),
+    ("settings that do not read, html anywhere", {OWN: "{"}, "Write", "a.html", {"content": SVG}, False),
+    ("settings that do not read, no figure", {OWN: "{"}, "Write", "a.tex", {"content": "words"}, True),
+    ("settings that do not read, a linked figure", {OWN: "{"}, "Write", "a.tex", {"content": "\\includegraphics{x} % figma: https://www.figma.com/design/k?node-id=1-2"}, True),
+    ("settings that are a list", {OWN: "[]"}, "Write", "a.tex", TEX, False),
+    ("a misspelled key", {OWN: '{"gaurd": true}'}, "Write", "a.tex", TEX, False),
+    ("guard as text", own(guard="true"), "Write", "a.tex", TEX, False),
+    ("html_projects as text", {**own(html_projects=".html-mcp-web.yaml"), **HTML}, "Write", "a.html", {"content": SVG}, False),
+    ("user's guard, a .figma that does not read", {**MINE, ".figma": "{"}, "Write", "a.tex", TEX, False),
+    ("a .figma that is a list", {".figma": "[]"}, "Write", "a.tex", TEX, False),
+    ("sources without source: comment", MINE, "Write", "a.tex", {"content": "\\includegraphics{x} % source: plot.py"}, False),
+    ("sources without source: svg", {**MINE, **HTML}, "Write", "a.html", {"content": '<svg data-source="plot.py"></svg>'}, False),
+    ("sources without source: entry", {**MINE, ".figma": '{"figures": {"x.pdf": "plot.py"}}'}, "Write", "a.tex", TEX, False),
+    ("sources without source: Figma entry", {**MINE, ".figma": '{"figures": {"x.pdf": "https://www.figma.com/design/k?node-id=1-2"}}'}, "Write", "a.tex", TEX, True),
+    ("sources with source", own(sources=["source", "mytool"]), "Write", "a.tex", {"content": "\\includegraphics{x} % source: plot.py"}, True),
+]
 failed = 0
 for name, files, tool, path, given, allowed in CASES:
     with tempfile.TemporaryDirectory() as folder:

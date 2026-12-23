@@ -42,7 +42,7 @@ Add `"guard": true` to the project's `.figma` file. Claude can then add an `<svg
 
 Two optional files in `~/.config/figma-figures/` add your settings to every project, and a plugin update leaves them alone.
 
-`RULES.md` holds rules in your own words, in any language: text sizes, naming, how a figure in your field should look. Claude reads it first, and it goes before the plugin's own rules.
+`RULES.md` holds rules in your own words, in any language: text sizes, naming, how a figure in your field should look. It is put in the conversation each time the skill is loaded, and goes before the plugin's own rules. Up to about 9,500 characters are shown whole; Claude is told to read a longer file itself.
 
 `config.json` holds settings for the scripts. All keys are optional:
 
@@ -53,7 +53,7 @@ Two optional files in `~/.config/figma-figures/` add your settings to every proj
   "colors": {"glass": "#CFE3EE"},
   "guard": true,
   "html_projects": [".html-mcp-web.yaml"],
-  "sources": ["mytool"],
+  "sources": ["source", "mytool"],
   "guard_note": "Plots come from mytool."
 }
 ```
@@ -62,8 +62,10 @@ Two optional files in `~/.config/figma-figures/` add your settings to every proj
 - `plan`: the Figma plan new files are made in.
 - `colors`: materials for 3D pictures, added to the built-in ones.
 - `guard`: turns the check on for every `.tex` file, and for `.html` files in folders with a `.figma` file or a file named in `html_projects`. A project turns it off with `"guard": false` in its `.figma`.
-- `sources`: tools that keep links of their own. For `mytool`, the check also accepts `data-mytool` on an `<svg>`, `% mytool: <link>` in LaTeX, and `figures` in a `.mytool` file.
+- `sources`: what counts as a source beside Figma, `["source"]` when left out. Without `source` in the list, the check no longer accepts `data-source` and `% source:`. A tool that keeps links of its own can stand here too. For `mytool`, the check accepts `data-mytool` on an `<svg>`, `% mytool: <link>` in LaTeX, and `figures` in a `.mytool` file.
 - `guard_note`: a sentence added to what Claude is told when the check refuses a figure.
+
+A mistake in `config.json` or `.figma` does not turn the check off. It stays on, and what it refuses names the setting to repair.
 
 ### With html-mcp
 
