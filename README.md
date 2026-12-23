@@ -67,6 +67,17 @@ Two optional files in `~/.config/figma-figures/` add your settings to every proj
 
 A mistake in `config.json` or `.figma` does not turn the check off. It stays on, and what it refuses names the setting to repair.
 
+The check also looks at shell commands. After one that leaves figures without a source in a document, Claude is told to take them out. It covers the documents the command names and those near the working folder, not what a command in the background writes later.
+
+A hook that cannot start, for example without `python3`, lets edits through. To have it stop them instead, add a hook of your own to `~/.claude/settings.json`. While it cannot run, Claude's edit tools refuse every file:
+
+```json
+{"hooks": {"PreToolUse": [{"matcher": "Edit|Write|MultiEdit", "hooks": [{
+  "type": "command", "onFailure": "block",
+  "command": "python3 ~/.claude/plugins/marketplaces/figma-figures/plugins/figma-figures/hooks/figure_guard.py --strict"
+}]}]}}
+```
+
 ### With html-mcp
 
 [html-mcp-web](https://github.com/MiiKiyoshi/html-mcp-web) reviews HTML documents and slides in the browser. [`guidelines/figure-led-slides`](guidelines/figure-led-slides/GUIDELINE.md) is an optional writing guideline for its decks: one figure a page, with one sentence that says what it shows. Copy the folder to `~/.config/html-mcp-web/guidelines/` and set `guideline: figure-led-slides` in the project.
@@ -75,6 +86,8 @@ A mistake in `config.json` or `.figma` does not turn the check off. It stays on,
 
 ```
 python3 tests/test_guard.py
+python3 tests/test_shell.py
+python3 tests/test_own_rules.py
 uv run --script tests/test_convert.py
 ```
 

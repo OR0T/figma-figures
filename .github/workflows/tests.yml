@@ -1,0 +1,22 @@
+name: tests
+on: [push, pull_request]
+jobs:
+  hooks:
+    strategy: { fail-fast: false, matrix: { os: [ubuntu-latest, macos-latest], python: ["3.9", "3.13"] } }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "${{ matrix.python }}" }
+      - run: python3 tests/test_guard.py
+      - run: python3 tests/test_shell.py
+      - run: python3 tests/test_own_rules.py
+  convert:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - run: sudo apt-get update -q && sudo apt-get install -qy --no-install-recommends texlive-latex-base texlive-latex-recommended texlive-fonts-recommended tex-gyre dvisvgm ghostscript
+      - run: uv run --script tests/test_convert.py
