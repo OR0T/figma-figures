@@ -1,0 +1,47 @@
+{
+ "shapes": "shapes.svg",
+ "url": "https://www.figma.com/design/EXAMPLE?node-id=7-2",
+ "frame": {
+  "x": 0,
+  "y": 1400,
+  "width": 252,
+  "height": 120
+ },
+ "labels": [
+  {
+   "x": 25.27587890625,
+   "y": 1449.42578125,
+   "svg": "<svg width=\"40\" height=\"8\" viewBox=\"0 0 40 8\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\">\n<text fill=\"black\" style=\"white-space: pre\" xml:space=\"preserve\" font-family=\"Arimo\" font-size=\"10\" font-weight=\"bold\" letter-spacing=\"0em\"><tspan x=\"-0.668945\" y=\"7.21289\">Encoder</tspan></text>\n</svg>\n"
+  },
+  {
+   "x": 185.28076171875,
+   "y": 1449.42578125,
+   "svg": "<svg width=\"40\" height=\"8\" viewBox=\"0 0 40 8\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\">\n<text fill=\"black\" style=\"white-space: pre\" xml:space=\"preserve\" font-family=\"Arimo\" font-size=\"10\" font-weight=\"bold\" letter-spacing=\"0em\"><tspan x=\"-0.668945\" y=\"7.21289\">Decoder</tspan></text>\n</svg>\n"
+  },
+  {
+   "x": 107.99903106689453,
+   "y": 1436.140625,
+   "svg": "<svg width=\"28\" height=\"8\" viewBox=\"0 0 28 8\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\">\n<text fill=\"black\" stroke=\"white\" style=\"white-space: pre\" xml:space=\"preserve\" font-family=\"Arimo\" font-size=\"8\" letter-spacing=\"0em\"><tspan x=\"0.652344\" y=\"7.07031\">8 lanes</tspan></text>\n</svg>\n",
+   "stroke": {
+    "w": 1,
+    "align": "OUTSIDE"
+   }
+  },
+  {
+   "x": 8.00390625,
+   "y": 1505.265625,
+   "svg": "<svg width=\"37\" height=\"6\" viewBox=\"0 0 37 6\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\">\n<text fill=\"black\" style=\"white-space: pre\" xml:space=\"preserve\" font-family=\"Tinos\" font-size=\"8\" font-style=\"italic\" letter-spacing=\"0em\"><tspan x=\"-0.285156\" y=\"5.75\">not to scale</tspan></text>\n</svg>\n"
+  }
+ ],
+ "math": [
+  {
+   "x": 104,
+   "y": 1465.60498046875,
+   "w": 23.961999893188477,
+   "h": 10.789999961853027,
+   "name": "math[9]: \\alpha_i + \\frac{1}{2}"
+  }
+ ],
+ "len": 1184,
+ "hash": 1534029314
+}

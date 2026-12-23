@@ -1,0 +1,17 @@
+{
+  "name": "figma-figures",
+  "description": "Figures of a document drawn in Figma, exported with live text",
+  "owner": {"name": "OR0T"},
+  "plugins": [
+    {
+      "name": "figma-figures",
+      "source": "./plugins/figma-figures",
+      "description": "Draw a document's figures as Figma frames and export them with live text to HTML (inline SVG) and LaTeX (vector PDF)"
+    },
+    {
+      "name": "figma-figures-3d",
+      "source": "./plugins/figma-figures-3d",
+      "description": "Flat 3D pictures for those figures, rendered in Blender from a script kept in the project"
+    }
+  ]
+}

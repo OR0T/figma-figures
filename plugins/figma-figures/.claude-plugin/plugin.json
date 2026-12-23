@@ -1,0 +1,7 @@
+{
+  "name": "figma-figures",
+  "version": "0.1.0",
+  "description": "Draw a document's figures as Figma frames and export them with live text to HTML (inline SVG) and LaTeX (vector PDF)",
+  "author": {"name": "OR0T"},
+  "license": "MIT"
+}
