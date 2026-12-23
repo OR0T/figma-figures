@@ -7,16 +7,15 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with: { python-version: "${{ matrix.python }}" }
-      - run: python3 tests/test_guard.py
-      - run: python3 tests/test_shell.py
-      - run: python3 tests/test_own_rules.py
+      - uses: astral-sh/setup-uv@v6
+      - run: uv run --no-project --python ${{ matrix.python }} python tests/test_guard.py
+      - run: uv run --no-project --python ${{ matrix.python }} python tests/test_shell.py
+      - run: uv run --no-project --python ${{ matrix.python }} python tests/test_own_rules.py
   convert:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v6
-      - run: sudo apt-get update -q && sudo apt-get install -qy --no-install-recommends texlive-latex-base texlive-latex-recommended texlive-fonts-recommended tex-gyre dvisvgm ghostscript
+      - run: sudo apt-get update -q && sudo apt-get install -qy --no-install-recommends texlive-latex-base texlive-latex-recommended texlive-latex-extra texlive-fonts-recommended tex-gyre dvisvgm ghostscript
       - run: uv run --script tests/test_convert.py

@@ -23,7 +23,7 @@ It works with the [Figma MCP server](https://developers.figma.com/docs/figma-mcp
 |---|---|
 | HTML | [uv](https://docs.astral.sh/uv/) |
 | PDF for LaTeX | uv, and Chrome, Chromium or Edge |
-| Formulas | `latex` and `dvisvgm` (TeX Live or MacTeX) |
+| Formulas | `latex` and `dvisvgm`, with the `standalone` package (TeX Live or MacTeX) |
 | 3D pictures | uv, [Blender](https://www.blender.org/) 5, and `/plugin install figma-figures-3d@figma-figures` |
 
 The scripts run on Linux and macOS.

@@ -11,7 +11,7 @@ OLD = "\\includegraphics{fig/old}\n"
 LINK = "https://www.figma.com/design/k?node-id=1-2"
 ON = '{"guard": true, "html_projects": [".html-mcp-web.yaml"]}'
 CASES = [  # name, user's settings, files, command, whether Claude is told
-    ("sed adds a figure", ON, {"a.tex": "x\n"}, r"sed -i 's/x/\\includegraphics{y}/' a.tex", True),
+    ("sed adds a figure", ON, {"a.tex": "x\n"}, r"sed -i.bak 's/x/\\includegraphics{y}/' a.tex", True),
     ("a new document", ON, {}, r"printf '\\includegraphics{y}' > new.tex", True),
     ("a document in a folder", ON, {"p/q/a.tex": "x\n"}, r"for f in p/*/a.*; do printf '\\includegraphics{y}' >> $f; done", True),
     ("a document outside, named", ON, {"../out/a.tex": "x\n"}, r"printf '\\includegraphics{y}' >> ../out/a.tex", True),
