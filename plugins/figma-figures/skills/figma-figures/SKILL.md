@@ -5,6 +5,8 @@ description: Draw or change the figures of a document (HTML report, slides, LaTe
 
 # Figures drawn in Figma
 
+If `~/.config/figma-figures/RULES.md` exists, read it before anything else. It holds the user's own rules, and where they differ from this skill, they apply.
+
 The Figma frame is the original of a figure. The `<svg>` in an HTML file and the PDF in a paper are exports of it, so change the frame and export again; a change made by hand in an export is lost at the next one. The user can edit the frame in Figma at any time, so read it before changing it.
 
 Scripts are in `${CLAUDE_SKILL_DIR}/scripts`. Run them with `uv run --quiet --script <script> ...`. `figma_svg.py --html` needs nothing else, `--pdf` needs Chrome, Chromium or Edge, and formulas need `latex` and `dvisvgm`.
@@ -31,7 +33,9 @@ A `.figma` JSON file in the project folder says where its figures are. Only `fil
 - `fonts`: font files for the PDF that are not installed on this machine.
 - `guard`: with `true`, a hook refuses an Edit or Write that adds a figure without a source to an `.html` or `.tex` file under this folder. It is off without this key; set it only when the user wants it. Do not get around a refusal with a shell command.
 
-Where to draw, in order: the link of the figure being changed; `file` and `page` in `.figma`; a `data-figma` or `% figma:` link already in the document. With none of these, ask the user for a Figma file or offer to make one with `create_new_file` (when `whoami` lists several plans, ask which), and write it to `.figma`.
+`~/.config/figma-figures/config.json` holds what the user wants in every project: `fonts` as above, `plan` (the Figma plan key new files go to), `colors` (materials of 3D pictures), `guard` with `html_projects`, `sources` and `guard_note` (the README tells what each does). A project's `.figma` goes before it.
+
+Where to draw, in order: the link of the figure being changed; `file` and `page` in `.figma`; a `data-figma` or `% figma:` link already in the document. With none of these, ask the user for a Figma file or offer to make one with `create_new_file` (on `plan` from the user's settings; without it, when `whoami` lists several plans, ask which), and write it to `.figma`.
 
 - One figure is one top-level frame, named `fig-<number>-<short name>`. In LaTeX, each panel (a), (b) is a frame and a PDF of its own (`fig-2-flow-a`), and `subcaption` sets the panel letters and titles, so they match the paper's captions.
 - Leave the frame's fill empty (`frame.fills = []`) and give it the size it is printed at: the column's width for a paper (252 pt for an IEEE two-column paper), the text width for a report.

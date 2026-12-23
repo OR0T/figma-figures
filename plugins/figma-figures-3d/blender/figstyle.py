@@ -25,6 +25,7 @@ from mathutils import Vector
 # One colour per material, the same in every figure and deck (field conventions: silicon grey,
 # copper orange, dielectric pale). A project adds or changes materials in palette.json beside its
 # figure scripts ({"glass": "#CFE3EE"}), not in a script, so each stays the same in all of them.
+# "colors" in ~/.config/figma-figures/config.json does the same for all of the user's projects.
 PALETTE = {
     "silicon": "#A3A7AD",
     "die": "#7B828C",
@@ -53,6 +54,18 @@ def _script():
     return Path(sys.argv[sys.argv.index("--python") + 1]) if "--python" in sys.argv else Path("figure.py")
 
 
+def _own_colours():
+    """The user's colours, then the project's. Read on import, so a script can still set its own."""
+    user, project = Path.home() / ".config/figma-figures/config.json", _script().parent / "palette.json"
+    if user.is_file():
+        PALETTE.update(json.loads(user.read_text(encoding="utf-8")).get("colors") or {})
+    if project.is_file():
+        PALETTE.update(json.loads(project.read_text(encoding="utf-8")))
+
+
+_own_colours()
+
+
 def _args():
     rest = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
     png = Path(rest[0]) if rest else _script().with_suffix(".png")
@@ -61,10 +74,7 @@ def _args():
 
 
 def start():
-    """An empty scene, with the project's palette.json read."""
-    own = _script().parent / "palette.json"
-    if own.is_file():
-        PALETTE.update(json.loads(own.read_text(encoding="utf-8")))
+    """An empty scene."""
     bpy.ops.wm.read_factory_settings(use_empty=True)
 
 

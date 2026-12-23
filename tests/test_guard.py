@@ -44,11 +44,29 @@ CASES = [  # name, files, tool, path, input, allowed
     ("commented out", ON, "Write", "main.tex", {"content": "% \\includegraphics{x}"}, True),
     ("another file type", ON, "Write", "a.md", {"content": SVG}, True),
 ]
+OWN = ".config/figma-figures/config.json"
+MINE = {OWN: json.dumps({"guard": True, "html_projects": [".html-mcp-web.yaml"], "sources": ["mytool"], "guard_note": "Use mytool."})}
+HTML = {".html-mcp-web.yaml": ""}
+CASES += [
+    ("user's guard: any tex", MINE, "Write", "a.tex", {"content": "\\includegraphics{x}"}, False),
+    ("user's guard: html elsewhere", MINE, "Write", "a.html", {"content": SVG}, True),
+    ("user's guard: html in a named project", {**MINE, **HTML}, "Write", "s/a.html", {"content": SVG}, False),
+    ("user's guard: html beside .figma", {**MINE, **config()}, "Write", "a.html", {"content": SVG}, False),
+    ("user's guard, off in the project", {**MINE, **config(guard=False)}, "Write", "a.tex", {"content": "\\includegraphics{x}"}, True),
+    ("another tool's svg", {**MINE, **HTML}, "Write", "a.html", {"content": '<svg data-mytool="p#g"></svg>'}, True),
+    ("another tool's svg, empty link", {**MINE, **HTML}, "Write", "a.html", {"content": '<svg data-mytool=""></svg>'}, False),
+    ("another tool's comment", MINE, "Write", "a.tex", {"content": "\\includegraphics{x} % mytool: p#g"}, True),
+    ("another tool's file", {**MINE, ".mytool": '{"figures": {"fig/iv.pdf": "p#g"}}'}, "Write", "s/a.tex", {"content": "\\includegraphics{fig/iv}"}, True),
+    ("another tool's broken file", {**MINE, ".mytool": "{"}, "Write", "a.tex", {"content": "\\includegraphics{fig/iv}"}, False),
+    ("another tool's entry outside its folder", {**MINE, "s/.mytool": '{"figures": {"../fig/iv": "p#g"}}'}, "Write", "s/a.tex", {"content": "\\includegraphics{../fig/iv}"}, False),
+    ("a tool not named", {**ON, ".mytool": '{"figures": {"fig/iv2.pdf": "p#g"}}'}, "Write", "a.tex", {"content": "\\includegraphics{fig/iv2}"}, False),
+]
 failed = 0
 for name, files, tool, path, given, allowed in CASES:
     with tempfile.TemporaryDirectory() as folder:
         root = Path(folder)
         for file, text in files.items():
+            (root / file).parent.mkdir(parents=True, exist_ok=True)
             (root / file).write_text(text)
         event = {"tool_name": tool, "tool_input": {"file_path": str(root / path), **given}}
         run = subprocess.run([sys.executable, str(GUARD)], input=json.dumps(event), env={"HOME": folder},

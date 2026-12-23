@@ -23,7 +23,8 @@ Usage:
 
 Fonts for the PDF are the system's, or the files the nearest .figma file above the current folder
 names: "fonts": {"Libertinus Sans": "fonts/LibertinusSans-{style}.woff2"}, {style} being Regular,
-Bold, Italic, BoldItalic, Medium or SemiBold.
+Bold, Italic, BoldItalic, Medium or SemiBold. The same key in ~/.config/figma-figures/config.json
+names the user's fonts for every project.
 """
 import base64
 import html
@@ -48,7 +49,7 @@ PDF_FACE = {"Tinos": "TeX Gyre Termes", "Times New Roman": "TeX Gyre Termes",
 
 
 def font_files():
-    """Family -> path with {style}: TeX Gyre from TeX, then what the project's .figma names."""
+    """Family -> path with {style}: TeX Gyre from TeX, then the user's, then the project's."""
     files = {}
     if shutil.which("kpsewhich"):
         for family, name in (("TeX Gyre Termes", "texgyretermes"), ("TeX Gyre Heros", "texgyreheros")):
@@ -56,11 +57,11 @@ def font_files():
             if found:
                 files[family] = found.replace("-regular.otf", "-{style}.otf")
     here = Path.cwd()
-    for folder in (here, *here.parents):
-        if (folder / ".figma").is_file():
-            fonts = json.loads((folder / ".figma").read_text(encoding="utf-8")).get("fonts") or {}
-            files.update({family: str(folder / Path(path).expanduser()) for family, path in fonts.items()})
-            break
+    project = next((f / ".figma" for f in (here, *here.parents) if (f / ".figma").is_file()), None)
+    for config in (Path.home() / ".config/figma-figures/config.json", project):
+        if config and config.is_file():
+            fonts = json.loads(config.read_text(encoding="utf-8")).get("fonts") or {}
+            files.update({family: str(config.parent / Path(path).expanduser()) for family, path in fonts.items()})
     return files
 
 

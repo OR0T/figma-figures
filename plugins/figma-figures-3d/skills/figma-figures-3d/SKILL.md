@@ -5,6 +5,8 @@ description: Render a flat 3D picture in Blender for a figure drawn in Figma, fr
 
 # 3D pictures for a Figma figure
 
+If `~/.config/figma-figures/RULES.md` exists, read it first; the user's own rules there go before this skill.
+
 Blender renders the shapes; labels, arrows and formulas are added in the Figma frame the picture is placed in, as the `figma-figures` skill says. Use it when the claim needs depth. Otherwise draw flat in Figma.
 
 ## The script is the original

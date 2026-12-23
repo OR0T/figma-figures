@@ -38,6 +38,33 @@ A `.figma` file in the project folder keeps the Figma file, the figures' links a
 
 Add `"guard": true` to the project's `.figma` file. Claude can then add an `<svg>`, `\includegraphics` or `tikzpicture` to the project's `.html` and `.tex` files only with a link to its Figma frame, or for a plot, to the script or data that made it. Figures already in the files are left alone. Without the key, the check does nothing.
 
+### Your own rules
+
+Two optional files in `~/.config/figma-figures/` add your settings to every project, and a plugin update leaves them alone.
+
+`RULES.md` holds rules in your own words, in any language: text sizes, naming, how a figure in your field should look. Claude reads it first, and it goes before the plugin's own rules.
+
+`config.json` holds settings for the scripts. All keys are optional:
+
+```json
+{
+  "fonts": {"Libertinus Sans": "~/fonts/LibertinusSans-{style}.woff2"},
+  "plan": "team::1234567890",
+  "colors": {"glass": "#CFE3EE"},
+  "guard": true,
+  "html_projects": [".html-mcp-web.yaml"],
+  "sources": ["mytool"],
+  "guard_note": "Plots come from mytool."
+}
+```
+
+- `fonts`: font files for the PDF that are not installed on this machine.
+- `plan`: the Figma plan new files are made in.
+- `colors`: materials for 3D pictures, added to the built-in ones.
+- `guard`: turns the check on for every `.tex` file, and for `.html` files in folders with a `.figma` file or a file named in `html_projects`. A project turns it off with `"guard": false` in its `.figma`.
+- `sources`: tools that keep links of their own. For `mytool`, the check also accepts `data-mytool` on an `<svg>`, `% mytool: <link>` in LaTeX, and `figures` in a `.mytool` file.
+- `guard_note`: a sentence added to what Claude is told when the check refuses a figure.
+
 ### With html-mcp
 
 [html-mcp-web](https://github.com/MiiKiyoshi/html-mcp-web) reviews HTML documents and slides in the browser. [`guidelines/figure-led-slides`](guidelines/figure-led-slides/GUIDELINE.md) is an optional writing guideline for its decks: one figure a page, with one sentence that says what it shows. Copy the folder to `~/.config/html-mcp-web/guidelines/` and set `guideline: figure-led-slides` in the project.
