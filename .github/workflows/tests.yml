@@ -17,5 +17,5 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v6
-      - run: sudo apt-get update -q && sudo apt-get install -qy --no-install-recommends texlive-latex-base texlive-latex-recommended texlive-latex-extra texlive-fonts-recommended tex-gyre dvisvgm ghostscript
+      - run: sudo apt-get update -q && sudo apt-get install -qy --no-install-recommends texlive-latex-base texlive-latex-recommended texlive-latex-extra texlive-fonts-recommended tex-gyre fonts-texgyre dvisvgm ghostscript
       - run: uv run --script tests/test_convert.py
