@@ -16,6 +16,8 @@ data-mytool, '% mytool: <link>' and "figures" in the nearest .mytool file count;
 data-source, '% source:' and a "figures" entry that is no Figma link do not.
 Settings that do not read, or hold a wrong key or value, do not turn the check off: it stays on,
 for every .html file too, and what it refuses names the setting to repair.
+The pages html-mcp draws of a PowerPoint, Word or Hangul file are its own and not checked; what its
+edit_document tool adds to such a file, an <svg> in html or an .svg file, is.
 An edit that leaves more figures without a source than the file had is denied, so figures already
 there block nothing. A shell command is looked at before and after it runs: Claude is told of the
 figures without a source it left in the documents it names and in those near the working folder.
@@ -115,11 +117,17 @@ def user_settings():
     return settings(own, KINDS) if own.exists() else ({}, None)
 
 
+def drawn_of_a_file(path):
+    """Whether html-mcp writes this page, drawing the slides or pages of a file edited in place."""
+    record = path.parent / "received.json"
+    return path.name in ("content.html", "document.html") and record.is_file() and settings(record)[0].get("mode") == "native"
+
+
 def check(path):
     """What finds the figures without a source in this document, and what to say of them; None when
     the document is not checked."""
     suffix = path.suffix.lower()
-    if suffix not in DOCUMENTS:
+    if suffix not in DOCUMENTS or drawn_of_a_file(path):
         return None
     user, problem = user_settings()
     folder = nearest(path, ".figma")
@@ -162,9 +170,32 @@ def edit(event):
         added = sum(len(find(e.get("new_string") or "")) - len(find(e.get("old_string") or ""))
                     for e in (args.get("edits") or [args]))
     if added > 0:
-        print(json.dumps({"hookSpecificOutput": {
-            "hookEventName": "PreToolUse", "permissionDecision": "deny",
-            "permissionDecisionReason": f"{path.name}: {added} figure(s) without a source. {said}"}}))
+        deny(path.name, added, said)
+
+
+def deny(name, added, said):
+    print(json.dumps({"hookSpecificOutput": {
+        "hookEventName": "PreToolUse", "permissionDecision": "deny",
+        "permissionDecisionReason": f"{name}: {added} figure(s) without a source. {said}"}}))
+
+
+def file_edit(event):
+    """What html-mcp's edit_document adds to a PowerPoint, Word or Hangul file, as if added to a page of the project."""
+    args, project = event.get("tool_input") or {}, Path(event.get("cwd") or ".").resolve()
+    checked, ops = check(project / "page.html"), args.get("ops")
+    if checked is None or not isinstance(ops, list):
+        return
+    find, said = checked
+    added = 0
+    for op in ops:
+        if not isinstance(op, dict):
+            continue
+        added += len(find(str(op.get("html") or "")))
+        path = str(op.get("path") or "")
+        if op.get("op") == "insert_picture" and path.lower().endswith(".svg") and not op.get("source"):
+            added += len(find(read(project / path))[:1])
+    if added:
+        deny(str(args.get("artifact") or "the file"), added, said)
 
 
 def documents(command, cwd):
@@ -268,6 +299,8 @@ def main():
         shell(event)
     elif event.get("tool_name") in ("Edit", "Write", "MultiEdit"):
         edit(event)
+    elif str(event.get("tool_name")).endswith("__edit_document"):
+        file_edit(event)
 
 
 try:

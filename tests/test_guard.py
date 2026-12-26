@@ -43,6 +43,20 @@ CASES = [  # name, files, tool, path, input, allowed
     ("figma comment", ON, "Write", "main.tex", {"content": f"\\includegraphics{{x}} % figma: {LINK}"}, True),
     ("commented out", ON, "Write", "main.tex", {"content": "% \\includegraphics{x}"}, True),
     ("another file type", ON, "Write", "a.md", {"content": SVG}, True),
+    ("a page html-mcp draws of a file", {**ON, "f/received.json": '{"mode": "native"}'}, "Write", "f/content.html", {"content": SVG}, True),
+    ("a page beside it", {**ON, "f/received.json": '{"mode": "native"}'}, "Write", "f/other.html", {"content": SVG}, False),
+    ("a page written from a received file", {**ON, "f/received.json": "{}"}, "Write", "f/content.html", {"content": SVG}, False),
+]
+DOCUMENT = "mcp__plugin_html-mcp_html-mcp__edit_document"
+LINKED = f'<svg data-figma="{LINK}"></svg>'
+CASES += [
+    ("slide with a bare svg", ON, DOCUMENT, "", {"ops": [{"op": "insert_slides", "html": SVG}]}, False),
+    ("slide with a linked svg", ON, DOCUMENT, "", {"ops": [{"op": "replace_slide", "html": LINKED}]}, True),
+    ("bare svg file in a deck", {**ON, "a.svg": SVG}, DOCUMENT, "", {"ops": [{"op": "insert_picture", "path": "a.svg"}]}, False),
+    ("bare svg file with a source", {**ON, "a.svg": SVG}, DOCUMENT, "", {"ops": [{"op": "insert_picture", "path": "a.svg", "source": LINK}]}, True),
+    ("linked svg file in a deck", {**ON, "a.svg": LINKED}, DOCUMENT, "", {"ops": [{"op": "insert_picture", "path": "a.svg"}]}, True),
+    ("photo and words in a deck", ON, DOCUMENT, "", {"ops": [{"op": "insert_picture", "path": "a.png"}, {"op": "set_text", "text": SVG}]}, True),
+    ("deck in a project without the check", {"a.svg": SVG}, DOCUMENT, "", {"ops": [{"op": "insert_picture", "path": "a.svg"}]}, True),
 ]
 OWN = ".config/figma-figures/config.json"
 MINE = {OWN: json.dumps({"guard": True, "html_projects": [".html-mcp-web.yaml"], "sources": ["mytool"], "guard_note": "Use mytool."})}
@@ -89,7 +103,7 @@ for name, files, tool, path, given, allowed in CASES:
         for file, text in files.items():
             (root / file).parent.mkdir(parents=True, exist_ok=True)
             (root / file).write_text(text)
-        event = {"tool_name": tool, "tool_input": {"file_path": str(root / path), **given}}
+        event = {"tool_name": tool, "cwd": folder, "tool_input": {"file_path": str(root / path), **given}}
         run = subprocess.run([sys.executable, str(GUARD)], input=json.dumps(event), env={"HOME": folder},
                              capture_output=True, text=True)
         ok = run.returncode == 0 and ("deny" not in run.stdout) == allowed and not (root / ".cache").exists()

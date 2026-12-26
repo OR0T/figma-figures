@@ -1,6 +1,6 @@
 ---
 name: figma-figures
-description: Draw or change the figures of a document (HTML report, slides, LaTeX paper) as Figma frames, and export them with live text as inline SVG or vector PDF. Use when the user asks for a figure, diagram, flowchart or illustration in a document, says a figure was changed in Figma and should be brought in, or when a section being written needs a figure. Not for plots of data, which keep the script or tool that made them as their source.
+description: Draw or change the figures of a document (HTML report, slides, LaTeX paper, or a PowerPoint, Word or Hangul file edited in html-mcp) as Figma frames, and export them with live text as inline SVG or vector PDF. Use when the user asks for a figure, diagram, flowchart or illustration in a document, says a figure was changed in Figma and should be brought in, or when a section being written needs a figure. Not for plots of data, which keep the script or tool that made them as their source.
 ---
 
 # Figures drawn in Figma
@@ -29,7 +29,7 @@ A `.figma` JSON file in the project folder says where its figures are. Only `fil
 }
 ```
 
-- `figures`: each graphic of a LaTeX document and its source, a frame link or, for a plot, what made it. Paths start at the `.figma` file's folder. HTML keeps the link on the figure itself: `<svg data-figma="<frame link>">`, or `data-source="<what made it>"` for a plot.
+- `figures`: each graphic of a LaTeX document and its source, a frame link or, for a plot, what made it. Paths start at the `.figma` file's folder. HTML keeps the link on the figure itself: `<svg data-figma="<frame link>">`, or `data-source="<what made it>"` for a plot. A PowerPoint, Word or Hangul file that html-mcp made from such a page keeps it too.
 - `fonts`: font files for the PDF that are not installed on this machine.
 - `guard`: with `true`, a hook refuses an Edit or Write that adds a figure without a source to an `.html` or `.tex` file under this folder. It is off without this key; set it only when the user wants it. Do not get around a refusal with a shell command.
 
@@ -82,8 +82,9 @@ Before every export:
 6. Convert and place it:
    - HTML: `figma_svg.py <json> --html` prints the `<svg>`, which replaces the one in the document's `<figure>`. Add `--inherit-font` when the page sets the font of its figures, as html-mcp does.
    - LaTeX: `figma_svg.py <json> --pdf <figure folder>/<name>.pdf`, run from the project folder. Write the path and frame link under `figures` in `.figma`, then `\includegraphics` it and compile.
+   - A PowerPoint, Word or Hangul file edited in html-mcp (`guide()` names `read_document` and `edit_document`): `read_document` shows each figure as `{picture source: <frame link>}`. Write the output of `--html --inherit-font` to a new `.svg` file in the project and give its path to `replace_picture` for the figure with the same link, or to `insert_picture` for a new one. The figure keeps its place and width, and the link on the `<svg>` stays with it. Then remove the `.svg` file. The page the file was made from is no longer shown, so do not change the figure there.
    - When the converter refuses, fix what it names and run it again.
-7. Give the user the frame's link. When they say they changed it in Figma, repeat steps 5 and 6.
+7. Give the user the frame's link. When they say they changed it in Figma, repeat steps 5 and 6 for that figure; if they do not say which, compare the frames the document links with what it shows.
 
 ## Export
 

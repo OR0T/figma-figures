@@ -67,6 +67,8 @@ Two optional files in `~/.config/figma-figures/` add your settings to every proj
 
 A mistake in `config.json` or `.figma` does not turn the check off. It stays on, and what it refuses names the setting to repair.
 
+In a PowerPoint, Word or Hangul file edited in html-mcp, the check looks at the slides, blocks and `.svg` files Claude adds. The pages html-mcp draws of such a file are not checked.
+
 The check also looks at shell commands. After one that leaves figures without a source in a document, Claude is told to take them out. It covers the documents the command names and those near the working folder, not what a command in the background writes later.
 
 A hook that cannot start, for example without `python3`, lets edits through. To have it stop them instead, add a hook of your own to `~/.claude/settings.json`. While it cannot run, Claude's edit tools refuse every file:
